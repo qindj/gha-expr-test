@@ -1,0 +1,31 @@
+name: expr test
+on:
+  workflow_dispatch:
+    inputs:
+      flag:
+        type: string
+        default: ''
+      force:
+        type: boolean
+        default: false
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: sleep 120
+  b:
+    needs: [a]
+    if: >-
+      always() &&
+      needs.a.result == 'cancelled' &&
+      inputs.flag != '1'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "B RAN; needs.a.result=${{ needs.a.result }} inputs.flag=[${{ inputs.flag }}]"
+  c:
+    needs: [a]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "C RAN; needs.a.result=${{ needs.a.result }} inputs.flag=[${{ inputs.flag }}] inputs.force=[${{ inputs.force }}]"
