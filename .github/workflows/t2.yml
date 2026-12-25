@@ -28,10 +28,10 @@ jobs:
       inputs.retry != '1'
     runs-on: ubuntu-latest
     steps:
-      - run: echo "B2 RAN: needs_build=${{ needs.cr.outputs.needs_build }} result=${{ needs.a.result }} retry=[${{ inputs.retry }}]"
+      - run: echo "B2 RAN; needs_build=${{ needs.cr.outputs.needs_build }} result=${{ needs.a.result }} retry=[${{ inputs.retry }}]"
   c:
     needs: [cr, a]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - run: echo "C2 RAN: needs_build=[${{ needs.cr.outputs.needs_build }}] result=[${{ needs.a.result }}] retry=[${{ inputs.retry }}]"
+      - run: echo "C2 RAN; needs_build=[${{ needs.cr.outputs.needs_build }}] result=[${{ needs.a.result }}] retry=[${{ inputs.retry }}]"
