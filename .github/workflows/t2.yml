@@ -1,0 +1,37 @@
+name: expr test 2
+on:
+  workflow_dispatch:
+    inputs:
+      retry:
+        type: string
+        default: ''
+        required: false
+jobs:
+  cr:
+    runs-on: ubuntu-latest
+    outputs:
+      needs_build: ${{ steps.d.outputs.needs_build }}
+    steps:
+      - id: d
+        run: echo "needs_build=true" >> "$GITHUB_OUTPUT"
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: sleep 120
+  b:
+    needs: [cr, a]
+    if: >-
+      always() &&
+      needs.cr.outputs.needs_build == 'true' &&
+      needs.a.result == 'cancelled' &&
+      inputs.retry != '1'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "B2 RAN: needs_build=${{ needs.cr.outputs.needs_build }} result=${{ needs.a.result }} retry=[${{ inputs.retry }}]"
+  c:
+    needs: [cr, a]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "C2 RAN: needs_build=[${{ needs.cr.outputs.needs_build }}] result=[${{ needs.a.result }}] retry=[${{ inputs.retry }}]"
