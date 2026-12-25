@@ -1,0 +1,23 @@
+name: expr test 3
+on:
+  workflow_dispatch:
+jobs:
+  a:
+    runs-on: macos-15
+    timeout-minutes: 240
+    steps:
+      - run: echo never
+  b:
+    needs: [a]
+    if: >-
+      always() &&
+      needs.a.result == 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "B3 RAN needs.a.result=${{ needs.a.result }}"
+  c:
+    needs: [a]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "C3 RAN needs.a.result=[${{ needs.a.result }}]"
